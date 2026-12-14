@@ -1,0 +1,199 @@
+[
+  {
+    "id": 1,
+    "question": "What is Python?",
+    "answer": "Python is a high-level, general-purpose programming language.",
+    "keywords": [
+      "python",
+      "programming language",
+      "high-level"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "What does the sep parameter do in the print() function?",
+    "answer": "It specifies the string inserted between the printed values.",
+    "keywords": [
+      "python",
+      "print",
+      "sep",
+      "output"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "What is the difference between split() and splitlines()?",
+    "answer": "split() separates a string using a separator, while splitlines() separates it at line boundaries.",
+    "keywords": [
+      "python",
+      "string",
+      "split",
+      "splitlines"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "What does str.maketrans() do?",
+    "answer": "It creates a translation table that can be used with str.translate() to replace or remove characters.",
+    "keywords": [
+      "python",
+      "string",
+      "maketrans",
+      "translate"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "What is collections.Counter used for?",
+    "answer": "Counter counts how many times each element occurs in an iterable.",
+    "keywords": [
+      "python",
+      "collections",
+      "counter",
+      "counting"
+    ]
+  },
+  {
+    "id": 6,
+    "question": "What is collections.defaultdict?",
+    "answer": "defaultdict is a dictionary subclass that provides a default value when a missing key is accessed.",
+    "keywords": [
+      "python",
+      "collections",
+      "defaultdict",
+      "dictionary"
+    ]
+  },
+  {
+    "id": 7,
+    "question": "What is pathlib.Path used for?",
+    "answer": "Path provides an object-oriented way to work with filesystem paths.",
+    "keywords": [
+      "python",
+      "pathlib",
+      "path",
+      "files"
+    ]
+  },
+  {
+    "id": 8,
+    "question": "What is a CSV file?",
+    "answer": "A CSV file stores tabular data as text, with rows separated by line breaks and fields commonly separated by commas.",
+    "keywords": [
+      "python",
+      "csv",
+      "file",
+      "tabular data"
+    ]
+  },
+  {
+    "id": 9,
+    "question": "What does csv.DictReader do?",
+    "answer": "DictReader reads CSV rows and represents each row as a dictionary using the header names as keys.",
+    "keywords": [
+      "python",
+      "csv",
+      "dictreader",
+      "dictionary"
+    ]
+  },
+  {
+    "id": 10,
+    "question": "Why might utf-8-sig be used when creating a CSV file for Excel on Windows?",
+    "answer": "It writes a UTF-8 byte order mark that can help Excel recognize the file's UTF-8 encoding.",
+    "keywords": [
+      "python",
+      "csv",
+      "utf-8-sig",
+      "encoding",
+      "excel"
+    ]
+  },
+  {
+    "id": 11,
+    "question": "What is Git?",
+    "answer": "Git is a version control system used to track changes in files.",
+    "keywords": [
+      "git",
+      "version control",
+      "tracking changes"
+    ]
+  },
+  {
+    "id": 12,
+    "question": "What is a Git commit?",
+    "answer": "A commit records a snapshot of the staged changes in a repository.",
+    "keywords": [
+      "git",
+      "commit",
+      "snapshot",
+      "repository"
+    ]
+  },
+  {
+    "id": 13,
+    "question": "What is the purpose of a .gitignore file?",
+    "answer": "It specifies files and directories that Git should ignore.",
+    "keywords": [
+      "git",
+      "gitignore",
+      "ignored files",
+      "repository"
+    ]
+  },
+  {
+    "id": 14,
+    "question": "What does the Linux find command do?",
+    "answer": "find searches for files and directories that match specified conditions.",
+    "keywords": [
+      "linux",
+      "find",
+      "files",
+      "directories"
+    ]
+  },
+  {
+    "id": 15,
+    "question": "What does the Linux grep command do?",
+    "answer": "grep searches input text for lines that match a specified pattern.",
+    "keywords": [
+      "linux",
+      "grep",
+      "search",
+      "text"
+    ]
+  },
+  {
+    "id": 16,
+    "question": "What does the Linux sort command do?",
+    "answer": "sort sorts lines of text.",
+    "keywords": [
+      "linux",
+      "sort",
+      "text",
+      "lines"
+    ]
+  },
+  {
+    "id": 17,
+    "question": "What does the Linux uniq command do?",
+    "answer": "uniq filters or reports adjacent repeated lines, commonly after sorting.",
+    "keywords": [
+      "linux",
+      "uniq",
+      "duplicate lines",
+      "text"
+    ]
+  },
+  {
+    "id": 18,
+    "question": "What does the Linux cut command do?",
+    "answer": "cut extracts selected fields or character ranges from each line of input.",
+    "keywords": [
+      "linux",
+      "cut",
+      "fields",
+      "text processing"
+    ]
+  }
+]
