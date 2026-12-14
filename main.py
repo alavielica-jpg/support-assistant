@@ -1,96 +1,215 @@
 import json
 from pathlib import Path
 
-MENU = """>>>
-    1. help <search text>
-    2. report
-    3. status <ticket id>
-    4. commands
-    5. exit"""
 
-HERE = Path.cwd.parent.absolute()
-FAQ_PATH = HERE / "faq.json"
-TICKET_PATH = HERE / "ticket.json"
+BASE_DIR = Path(__file__).resolve().parent
+FAQ_PATH = BASE_DIR / "faq.json"
+TICKETS_PATH = BASE_DIR / "tickets.json"
+
+MENU = """
+Commands:
+  help <search text>
+  report
+  status <ticket id>
+  commands
+  exit
+"""
+
+
+def load_json(path):
+    """Read and return JSON data from a file."""
+    with path.open("r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def save_json(path, data):
+    """Write JSON data to a file."""
+    with path.open("w", encoding="utf-8") as file:
+        json.dump(data, file, indent=4, ensure_ascii=False)
+
+
+def validate_data_files():
+    """Check that required JSON files exist and contain arrays."""
+    if not FAQ_PATH.exists():
+        raise FileNotFoundError(f"Required file not found: {FAQ_PATH.name}")
+
+    faq_items = load_json(FAQ_PATH)
+    if not isinstance(faq_items, list):
+        raise ValueError("faq.json must contain a JSON array.")
+
+    if TICKETS_PATH.exists():
+        tickets = load_json(TICKETS_PATH)
+        if not isinstance(tickets, list):
+            raise ValueError("tickets.json must contain a JSON array.")
 
 
 def search_faq(search_text):
-    query = " ".join(search_text).strip()
+    """Return all FAQ entries containing the complete search phrase."""
+    query = search_text.strip().casefold()
 
-    with FAQ_PATH.open("r", encoding="utf_8") as f:
-        FAQ_RESULT = json.load(f)
+    if not query:
+        return []
 
-    for question in FAQ_RESULT:
-        if question["question"].lower().strip() == query:
-            return question["id"]
-        for word in search_text:
-            word = word.strip()
-            if word in question["keywords"]:
-                return question["id"]
-    return
+    faq_items = load_json(FAQ_PATH)
+    matches = []
+
+    for item in faq_items:
+        question_matches = query in item["question"].casefold()
+        keyword_matches = any(
+            query in keyword.casefold()
+            for keyword in item["keywords"]
+        )
+
+        if question_matches or keyword_matches:
+            matches.append(item)
+
+    return sorted(matches, key=lambda item: item["id"])
 
 
 def create_ticket(title, description):
-    if not TICKET_PATH.exists() or TICKET_PATH.stat().st_size == 0:
-        tickets = []
+    """Create, save, and return a new ticket."""
+    if TICKETS_PATH.exists():
+        tickets = load_json(TICKETS_PATH)
     else:
-        with TICKET_PATH.open("r", encoding="utf-8") as f:
-            tickets = json.load(f)
+        tickets = []
+
+    new_id = max(
+        (ticket["id"] for ticket in tickets),
+        default=0
+    ) + 1
+
     ticket = {
-        "id": max((t["id"] for t in tickets), default=0) + 1,
-        "title": title,
-        "description": description,
+        "id": new_id,
+        "title": title.strip(),
+        "description": description.strip(),
         "status": "Open",
     }
 
     tickets.append(ticket)
-
-    with TICKET_PATH.open("w", encoding="utf-8") as f:
-        json.dump(tickets, f, indent=4, ensure_ascii=False)
-
-    return f"Ticket #{ticket['id']} created successfully!"
+    save_json(TICKETS_PATH, tickets)
+    return ticket
 
 
 def get_ticket(ticket_id):
-    with TICKET_PATH.open("r", encoding="utf_8") as f:
-        result = json.load(f)
-    for t in result:
-        if t["id"] == ticket_id:
-            return t["title"], t["description"], t["status"]
-    return
+    """Return a ticket dictionary, or None if it does not exist."""
+    if not TICKETS_PATH.exists():
+        return None
+
+    tickets = load_json(TICKETS_PATH)
+
+    for ticket in tickets:
+        if ticket["id"] == ticket_id:
+            return ticket
+
+    return None
+
+
+def ask_required_text(prompt):
+    """Ask repeatedly until the user enters non-whitespace text."""
+    while True:
+        value = input(prompt).strip()
+        if value:
+            return value
+        print("This field cannot be empty. Please try again.")
+
+
+def handle_help(search_words):
+    if not search_words:
+        print("Usage: help <search text>")
+        return
+
+    search_text = " ".join(search_words)
+    results = search_faq(search_text)
+
+    if not results:
+        print("No relevant answer found; use 'report' to submit an issue.")
+        return
+
+    for item in results:
+        print(f"\nQ{item['id']}: {item['question']}")
+        print(f"A: {item['answer']}")
+
+
+def handle_report():
+    title = ask_required_text("Enter the title of the issue: ")
+    description = ask_required_text("Enter the description of the issue: ")
+
+    ticket = create_ticket(title, description)
+    print(f"Ticket #{ticket['id']} created successfully!")
+
+
+def handle_status(ticket_id_text):
+    try:
+        ticket_id = int(ticket_id_text)
+    except ValueError:
+        print("Ticket ID must be a number.")
+        return
+
+    ticket = get_ticket(ticket_id)
+
+    if ticket is None:
+        print(f"Ticket #{ticket_id} was not found.")
+        return
+
+    print(f"Title: {ticket['title']}")
+    print(f"Description: {ticket['description']}")
+    print(f"Status: {ticket['status']}")
 
 
 def main():
+    try:
+        validate_data_files()
+    except FileNotFoundError as error:
+        print(f"Startup error: {error}")
+        return
+    except (json.JSONDecodeError, ValueError) as error:
+        print(f"Startup error: invalid JSON data. {error}")
+        return
+    except OSError as error:
+        print(f"Startup error: could not read a data file. {error}")
+        return
+
+    print(MENU)
+
     while True:
-        choice = input(MENU)
-        match choice.lower().strip().split():
-            case ("help", *search_text):
-                search_id = search_faq(search_text)
-                if search_id is None:
-                    print("There is no result, use `report` for reporting this issue")
+        try:
+            user_input = input("\n> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nGoodbye!")
+            break
 
-            case ("report", _):
-                title = input("Enter the title of the issue: ")
-                description = input("Enter the description of the issue: ")
-                while not title.strip():
-                    title = input("Enter the title of the issue: ")
-                while not description():
-                    description = input("Enter the description of the issue: ")
-                print(create_ticket(title, description))
+        if not user_input:
+            print(MENU)
+            continue
 
-            case ("status", ticket_id):
-                ticket_info = get_ticket(ticket_id)
-                if ticket_info is None:
-                    print("Invalid input, please try again")
-                else:
-                    print(
-                        f"Title: {ticket_info[0]}\nDescription: {ticket_info[1]}\nStatus: {ticket_info[2]}"
-                    )
-            case "commands":
-                pass
-            case "exit":
-                print("Goodbye!!!")
-                return
+
+        match user_input.split():
+            case ["help", *search_words]:
+                handle_help(search_words)
+
+            case ["report"]:
+                handle_report()
+
+            case ["status", ticket_id]:
+                handle_status(ticket_id)
+
+            case ["status"]:
+                print("Usage: status <ticket id>")
+
+            case ["status", *_]:
+                print("Usage: status <ticket id>")
+
+            case ["commands"]:
+                print(MENU)
+
+            case ["exit"]:
+                print("Goodbye!")
+                break
+
             case _:
-                print("Invalid input, please try again.")
+                print("Unknown command or invalid arguments.")
+                print(MENU)
 
 
+if __name__ == "__main__":
+    main()
