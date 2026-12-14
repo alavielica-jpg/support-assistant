@@ -1,0 +1,14 @@
+[
+    {
+        "id": 1,
+        "title": "linux",
+        "description": "it doesnt explain sudo apt",
+        "status": "Open"
+    },
+    {
+        "id": 2,
+        "title": "python",
+        "description": "explanation of dictionary is missed",
+        "status": "Open"
+    }
+]
